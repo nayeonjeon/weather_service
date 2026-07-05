@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>오늘 날씨 검색</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="search-panel">
+        <div>
+          <p class="eyebrow">Open-Meteo hourly forecast</p>
+          <h1>오늘 날씨 검색</h1>
+        </div>
+
+        <form class="search-form" method="post">
+          <label for="location">위치</label>
+          <div class="search-row">
+            <input
+              id="location"
+              name="location"
+              type="search"
+              value="{{ query }}"
+              placeholder="예: 서울, 부산, Tokyo, New York"
+              autocomplete="off"
+              required
+            >
+            <button type="submit">검색</button>
+          </div>
+        </form>
+      </section>
+
+      {% if error %}
+        <p class="status error">{{ error }}</p>
+      {% endif %}
+
+      {% if location %}
+        <section class="result-header">
+          <div>
+            <p class="eyebrow">{{ timezone }} · {{ updated_at }} 조회</p>
+            <h2>{{ location }}</h2>
+            <p class="coordinates">{{ latitude }}, {{ longitude }}</p>
+          </div>
+          <div class="summary-strip">
+            <div>
+              <span>최저</span>
+              <strong>{{ summary.min }}{{ summary.unit }}</strong>
+            </div>
+            <div>
+              <span>평균</span>
+              <strong>{{ summary.average }}{{ summary.unit }}</strong>
+            </div>
+            <div>
+              <span>최고</span>
+              <strong>{{ summary.max }}{{ summary.unit }}</strong>
+            </div>
+          </div>
+        </section>
+
+        <section class="chart-section">
+          <img
+            src="{{ chart_data_uri }}"
+            alt="{{ location }} 오늘 시간별 기온 그래프"
+          >
+        </section>
+
+        <section class="table-section">
+          <h2>시간별 상세</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>시간</th>
+                  <th>기온</th>
+                  <th>습도</th>
+                  <th>강수확률</th>
+                  <th>강수량</th>
+                  <th>풍속</th>
+                  <th>날씨</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for row in rows %}
+                  <tr>
+                    <td>{{ row.time }}</td>
+                    <td>{{ row.temperature }}</td>
+                    <td>{{ row.humidity }}</td>
+                    <td>{{ row.precipitation_probability }}</td>
+                    <td>{{ row.precipitation }}</td>
+                    <td>{{ row.wind_speed }}</td>
+                    <td>{{ row.weather }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      {% else %}
+        <section class="empty-state">
+          <h2>검색 결과 대기 중</h2>
+          <p>오늘의 시간별 기온 그래프와 상세 예보가 이곳에 표시됩니다.</p>
+        </section>
+      {% endif %}
+    </main>
+  </body>
+</html>
